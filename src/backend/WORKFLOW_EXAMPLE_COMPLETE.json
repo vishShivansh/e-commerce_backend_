@@ -1,0 +1,260 @@
+{
+  "name": "Complete Feature Demo Workflow",
+  "description": "A comprehensive workflow demonstrating all node types and features available in the system",
+  "isActive": false,
+  "triggerType": "whatsapp",
+  "triggerConfig": {
+    "platform": "whatsapp"
+  },
+  "llmConfig": {
+    "provider": "openrouter",
+    "useGlobalConfig": true,
+    "models": [
+      "openai/gpt-4",
+      "anthropic/claude-3-5-sonnet"
+    ],
+    "temperature": 0.7,
+    "maxTokens": 500,
+    "systemPrompt": "You are a helpful customer service assistant for an art and craft store. Help customers with product inquiries, pricing, orders, and provide friendly, professional responses."
+  },
+  "responseTemplates": [
+    {
+      "keyword": "greeting",
+      "response": "Hello! Welcome to our store. How can I help you today?",
+      "useLLM": false
+    },
+    {
+      "keyword": "price",
+      "response": "Let me check the pricing for you.",
+      "useLLM": true,
+      "llmPrompt": "The customer is asking about pricing. Provide helpful information about our products and pricing."
+    }
+  ],
+  "maxExecutionsPerHour": 100,
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "type": "trigger",
+      "position": { "x": 100, "y": 200 },
+      "data": {
+        "label": "WhatsApp Message Trigger",
+        "triggerType": "whatsapp",
+        "platform": "whatsapp"
+      }
+    },
+    {
+      "id": "variable-1",
+      "type": "variable",
+      "position": { "x": 300, "y": 200 },
+      "data": {
+        "label": "Store API Base URL",
+        "variableName": "apiBaseUrl",
+        "variableValue": "https://api.example.com"
+      }
+    },
+    {
+      "id": "http-1",
+      "type": "http",
+      "position": { "x": 500, "y": 200 },
+      "data": {
+        "label": "Fetch Customer Data",
+        "method": "GET",
+        "url": "{{$variables.apiBaseUrl}}/customers/{{$json.from}}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{$variables.apiToken}}"
+        },
+        "body": "",
+        "timeout": 30000
+      }
+    },
+    {
+      "id": "transform-1",
+      "type": "transform",
+      "position": { "x": 700, "y": 200 },
+      "data": {
+        "label": "Format Customer Data",
+        "input": "{{$node['http-1'].json.data}}",
+        "mapping": {
+          "customerId": "{{$json.id}}",
+          "customerName": "{{$json.firstName}} {{$json.lastName}}",
+          "customerEmail": "{{$json.email}}",
+          "customerPhone": "{{$json.phone}}",
+          "isVIP": "{{$json.membershipLevel === 'VIP'}}"
+        }
+      }
+    },
+    {
+      "id": "condition-1",
+      "type": "condition",
+      "position": { "x": 900, "y": 200 },
+      "data": {
+        "label": "Check if Greeting",
+        "conditionName": "Is Greeting",
+        "conditionExpression": "{{$json.message.toLowerCase().includes('hello') || $json.message.toLowerCase().includes('hi')}}",
+        "condition": "message contains 'hello' or message contains 'hi'",
+        "isActive": true
+      }
+    },
+    {
+      "id": "llm-1",
+      "type": "llm",
+      "position": { "x": 1100, "y": 100 },
+      "data": {
+        "label": "Generate AI Response",
+        "model": "openai/gpt-4",
+        "prompt": "The customer said: {{$json.message}}. Customer name: {{$node['transform-1'].json.customerName}}. Generate a friendly, helpful response."
+      }
+    },
+    {
+      "id": "loop-1",
+      "type": "loop",
+      "position": { "x": 1300, "y": 100 },
+      "data": {
+        "label": "Process Product Recommendations",
+        "loopType": "array",
+        "input": "{{$node['llm-1'].json.recommendations}}",
+        "continueOnError": true,
+        "maxIterations": 10
+      }
+    },
+    {
+      "id": "delay-1",
+      "type": "delay",
+      "position": { "x": 1500, "y": 100 },
+      "data": {
+        "label": "Wait Before Sending",
+        "delay": 2
+      }
+    },
+    {
+      "id": "action-1",
+      "type": "action",
+      "position": { "x": 1700, "y": 100 },
+      "data": {
+        "label": "Send WhatsApp Response",
+        "actionType": "send_whatsapp",
+        "message": "Hello {{$node['transform-1'].json.customerName}}! {{$node['llm-1'].json.response}}",
+        "platform": "whatsapp"
+      }
+    },
+    {
+      "id": "http-2",
+      "type": "http",
+      "position": { "x": 1100, "y": 300 },
+      "data": {
+        "label": "Fetch Product Info",
+        "method": "POST",
+        "url": "{{$variables.apiBaseUrl}}/products/search",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{$variables.apiToken}}"
+        },
+        "body": "{\"query\": \"{{$json.message}}\", \"customerId\": \"{{$node['transform-1'].json.customerId}}\"}",
+        "timeout": 30000
+      }
+    },
+    {
+      "id": "error-1",
+      "type": "error",
+      "position": { "x": 1300, "y": 300 },
+      "data": {
+        "label": "Handle API Errors",
+        "errorAction": "retry",
+        "maxRetries": 3,
+        "retryDelay": 1000
+      }
+    },
+    {
+      "id": "action-2",
+      "type": "action",
+      "position": { "x": 1500, "y": 300 },
+      "data": {
+        "label": "Send Product Info",
+        "actionType": "send_whatsapp",
+        "message": "Here are the products matching your search: {{$node['http-2'].json.products}}",
+        "platform": "whatsapp"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "trigger-1",
+      "target": "variable-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e2",
+      "source": "variable-1",
+      "target": "http-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e3",
+      "source": "http-1",
+      "target": "transform-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e4",
+      "source": "transform-1",
+      "target": "condition-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e5",
+      "source": "condition-1",
+      "target": "llm-1",
+      "sourceHandle": "true",
+      "targetHandle": null
+    },
+    {
+      "id": "e6",
+      "source": "condition-1",
+      "target": "http-2",
+      "sourceHandle": "false",
+      "targetHandle": null
+    },
+    {
+      "id": "e7",
+      "source": "llm-1",
+      "target": "loop-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e8",
+      "source": "loop-1",
+      "target": "delay-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e9",
+      "source": "delay-1",
+      "target": "action-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e10",
+      "source": "http-2",
+      "target": "error-1",
+      "sourceHandle": null,
+      "targetHandle": null
+    },
+    {
+      "id": "e11",
+      "source": "error-1",
+      "target": "action-2",
+      "sourceHandle": null,
+      "targetHandle": null
+    }
+  ]
+}
+
