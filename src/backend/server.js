@@ -52,7 +52,7 @@ app.use(cors({
     if (!origin) return callback(null, true);
     
     // Check if origin is in allowed list or if FRONTEND_URL allows all
-    if (process.env.FRONTEND_URL === '*' || allowedOrigins.includes(origin)) {
+    if (process.env.USER_FRONTEND_URL === '*' || allowedOrigins.includes(origin)) {
       console.log(`✅ [CORS] Allowing explicitly configured origin: ${origin}`);
       return callback(null, true);
     }

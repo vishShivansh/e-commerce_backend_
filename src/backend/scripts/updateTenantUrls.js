@@ -6,7 +6,7 @@ const Tenant = require('../models/Tenant');
 // Load environment variables from root .env file
 dotenv.config({ path: path.join(__dirname, '../../../.env') });
 
-const { FRONTEND_BASE_URL } = require('../config/urls');
+const { USER_FRONTEND_URL } = require('../config/urls');
 
 const updateTenantUrls = async () => {
   try {
@@ -25,8 +25,8 @@ const updateTenantUrls = async () => {
     }
 
     // Default port from environment or 3000
-    const defaultPort = process.env.FRONTEND_BASE_URL 
-      ? (process.env.FRONTEND_BASE_URL.match(/:(\d+)/)?.[1] || '3000')
+    const defaultPort = process.env.USER_FRONTEND_URL 
+      ? (process.env.USER_FRONTEND_URL.match(/:(\d+)/)?.[1] || '3000')
       : '3000';
 
     let updatedCount = 0;
@@ -47,7 +47,7 @@ const updateTenantUrls = async () => {
       // If no frontendUrl, generate one
       if (!tenant.frontendUrl && tenant.subdomain) {
         needsUpdate = true;
-        const baseUrl = FRONTEND_BASE_URL || 'http://localhost:3000';
+        const baseUrl = USER_FRONTEND_URL || 'http://localhost:3000';
         const port = baseUrl.match(/:(\d+)/)?.[1] || defaultPort;
         
         if (baseUrl.includes('localhost')) {

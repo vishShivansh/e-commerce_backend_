@@ -30,14 +30,12 @@ if (!AUTOMATION_SERVICE_URL) {
 }
 
 // Frontend URLs
-const FRONTEND_URL = process.env.FRONTEND_URL;
 const ADMIN_FRONTEND_URL = process.env.ADMIN_FRONTEND_URL;
 const USER_FRONTEND_URL = process.env.USER_FRONTEND_URL;
 const SAAS_ADMIN_URL = process.env.SAAS_ADMIN_URL;
-const FRONTEND_BASE_URL = process.env.FRONTEND_BASE_URL || USER_FRONTEND_URL;
 
 // Validate critical URLs
-if (!FRONTEND_URL && !USER_FRONTEND_URL) {
+if (!USER_FRONTEND_URL) {
   console.warn('⚠️  No frontend URLs configured. CORS may not work properly.');
 }
 
@@ -55,7 +53,6 @@ const DEV_LOCALHOST_PORTS = isDevelopment ? [
  */
 const getAllowedOrigins = () => {
   const origins = [
-    FRONTEND_URL,
     ADMIN_FRONTEND_URL,
     USER_FRONTEND_URL,
     SAAS_ADMIN_URL,
@@ -119,11 +116,9 @@ module.exports = {
   AUTOMATION_SERVICE_URL,
   
   // Frontend
-  FRONTEND_URL,
   ADMIN_FRONTEND_URL,
   USER_FRONTEND_URL,
   SAAS_ADMIN_URL,
-  FRONTEND_BASE_URL,
   
   // Development
   isDevelopment,

@@ -2,7 +2,7 @@ const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
 const Tenant = require('../models/Tenant');
 const User = require('../models/User');
-const { FRONTEND_BASE_URL, USER_FRONTEND_URL } = require('../config/urls');
+const { USER_FRONTEND_URL } = require('../config/urls');
 const { createTenantDatabase, getTenantDatabaseName } = require('../config/tenantDatabase');
 
 const router = express.Router();
@@ -497,9 +497,9 @@ router.post('/tenants', async (req, res) => {
       success: true,
       message: 'Tenant created successfully',
       tenant: populatedTenant,
-      frontendUrl: populatedTenant.frontendUrl || `${FRONTEND_BASE_URL}`,
+      frontendUrl: populatedTenant.frontendUrl || `${USER_FRONTEND_URL}`,
       accessInfo: {
-        userFrontend: populatedTenant.frontendUrl || `${FRONTEND_BASE_URL}`,
+        userFrontend: populatedTenant.frontendUrl || `${USER_FRONTEND_URL}`,
         note: 'Access the tenant storefront using the frontendUrl above. Make sure the user frontend is running on port 3000.'
       }
     });

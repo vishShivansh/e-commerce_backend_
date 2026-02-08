@@ -512,7 +512,7 @@ const sendAccountCreationEmail = async ({ tenantId, email, password, name }) => 
               <li>Update your profile and address</li>
               <li>Change your password</li>
             </ul>
-            <p><strong>Login URL:</strong> <a href="${process.env.USER_FRONTEND_URL || process.env.FRONTEND_BASE_URL || 'http://localhost:3000'}" style="color: #4299e1;">${process.env.USER_FRONTEND_URL || process.env.FRONTEND_BASE_URL || 'http://localhost:3000'}</a></p>
+            <p><strong>Login URL:</strong> <a href="${process.env.USER_FRONTEND_URL || 'http://localhost:3000'}" style="color: #4299e1;">${process.env.USER_FRONTEND_URL || 'http://localhost:3000'}</a></p>
             <p>If you have any questions, please contact us at ${settings.supportEmail || settings.email}.</p>
           </div>
           <div class="footer">

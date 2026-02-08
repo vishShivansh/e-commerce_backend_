@@ -33,7 +33,8 @@ app.use(cors({
       'http://localhost:3000',
       'http://localhost:3001',
       process.env.MAIN_BACKEND_URL,
-      process.env.FRONTEND_URL,
+      process.env.SAAS_ADMIN_URL,
+      process.env.USER_FRONTEND_URL,
       process.env.ADMIN_FRONTEND_URL
     ].filter(Boolean);
     

@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { FRONTEND_BASE_URL } = require('../config/urls');
+const { USER_FRONTEND_URL } = require('../config/urls');
 
 const tenantSchema = new mongoose.Schema({
   name: {
@@ -36,7 +36,7 @@ const tenantSchema = new mongoose.Schema({
       // Auto-generate from subdomain if not provided
       if (this.subdomain) {
         // Default to user frontend port (3000) for localhost development
-        const baseUrl = FRONTEND_BASE_URL || 'http://localhost:3000';
+        const baseUrl = USER_FRONTEND_URL || 'http://localhost:3000';
         const port = baseUrl.match(/:(\d+)/)?.[1] || '3000';
         
         // For localhost development, create subdomain.localhost:port URL
